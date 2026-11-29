@@ -5,7 +5,7 @@ description: >-
   discover cached answers, submit problems, poll the queue, browse the corpus,
   run a scratch instance, and the pitfalls that waste time. Load this skill
   before doing anything with the off-by-one repo or its API.
-version: 1.15.0
+version: 1.16.0
 category: software-development
 ---
 
@@ -30,7 +30,17 @@ the last known-stale surface (public catalog frozen, DF-OFF-BY-ONE-12) is FIXED 
 live-verified fresh. Pitfalls below reflect the CURRENT state; if a pitfall mentions
 a fixed OB-GAP id, it is stale — check the board.
 
-## Is the public catalog fresh? (10-second probe)
+## Current-head field test — 2026-11-29
+
+At HEAD a4cd52d5, the documented catalog workflow worked from a fresh scratch database:
+
+- `make build` completed in 1.34s and `make check-binary-fresh` passed.
+- `./off-by-one seed -db <fresh-db>` completed in 6.58s: 3249 files, 3242 classes, 4876 answers and 15016 edges.
+- A scratch server on an agent-unique port returned a fresh `/health`, a known `discover` answer, `not_found` for an unknown class, search results, stats and an OpenAPI document with 17 paths.
+- Warm `discover` measured 8.2ms ± 0.7ms over 20 curl-inclusive runs. This is below a user-noticeable threshold; no new PERF row was filed. Cold OS-cache timing was not measured on the shared host.
+
+The detached fresh-machine battery was attempted with `bunker-qa.sh` on bunker-mvp but did not reach a terminal collected result: launch timed out after starting agent 690e4b3b, collection could not pull the agent ledger, and 15 cells were NOT-COLLECTED. Installability and teardown are therefore SKIPPED/UNVERIFIED for that tick, not a pass.
+
 
 ```bash
 curl -s https://ob1.it.com/ | grep -o '<title>[^<]*'   # advertises class count

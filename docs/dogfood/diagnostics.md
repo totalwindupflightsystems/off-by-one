@@ -1197,6 +1197,34 @@ Everything else is comfortably fast: cold start to first `/health` 14 ms, first 
 
 ### Host state (put it beside every number)
 
-Measured at loadavg 8.26 on a 16-core host; the fresh-box battery ran while a sibling agent's Go test
-suite held the bunker host at loadavg 18.79 (`ps` showed `…/bunker-53097b60/qa-tmp-*/…/*.test`), so the
-battery's wall time is host contention, not a product signal.
+Measured during the live scratch checks at loadavg 12.31 14.46 15.61 on this shared host. The deployed service journal also showed repeated honest load deferrals (`used 10.910–23.160 / threshold 4.000`), so live-service solve throughput was not used as current-HEAD evidence.
+
+## 2026-11-29 — current-head dogfood addendum
+
+- Fresh scratch seed at HEAD a4cd52d5: 6.58s for 3249 files, 3242 classes, 4876 answers and 15016 edges.
+- Scratch API read workflow passed: /health, known discover, unknown-class not_found, search, stats and OpenAPI all returned the expected current shapes.
+- Warm discover measured 8.2ms ± 0.7ms over 20 curl-inclusive runs. Cold OS-cache timing was not measured; no PERF row was justified.
+- `bunker-qa.sh` launch on bunker-mvp timed out at 120s after starting agent 690e4b3b. Collector recovery could not pull the ledger, recorded 15 NOT-COLLECTED cells and returned rc=2. Installability is explicitly SKIPPED/UNVERIFIED for this tick; teardown was also unverified because the run-owned agent remained running at close.
+
+## §22 — 2026-11-29: current-head catalog pass and incomplete fresh-machine battery
+
+This run exercised HEAD a4cd52d5 from a fresh scratch database. `make build` took 1.34s and
+`make check-binary-fresh` passed. Seeding 3249 corpus files into a new ext4 scratch database
+took 6.58s and created 3242 classes, 4876 answers and 15016 edges. A scratch server on :18854
+returned a fresh /health, found a known answer, returned `not_found` for an unknown class,
+searched 3 rows from a total of 107, exposed 17 OpenAPI paths and reported 3242 problems /
+4876 answers / 4876 verified answers with queue depth 0.
+
+The headline discover command measured 8.2ms ± 0.7ms warm over 20 runs (curl-inclusive; min
+6.9ms, max 9.9ms). A controlled OS-cache-cold arm was not run on the shared host, so cold timing
+is UNVERIFIED. This is below a user-noticeable threshold and produced no PERF row. The deployed
+systemd service is a separate stale/deleted-inode surface and was not used as current-HEAD proof.
+
+The required fresh-machine battery was attempted with `bunker-qa.sh` on bunker-mvp. Launch printed
+agent 690e4b3b but timed out at 120s without a launch record at the initially selected path.
+Recovery found `/tmp/bunker-qa-evidence-20261129T191125Z-238830.jsonl.meta`; collection adopted the
+orphan, failed to pull `~/qa-evidence.jsonl`, recorded 15 NOT-COLLECTED cells and returned rc=2
+with no per-cell logs. The agent was still running at close. This is an explicit
+SKIPPED/UNVERIFIED install leg, not a silent pass and not a product defect. The full integration
+report and raw install transcript are in `docs/dogfood/2026-11-29-current-head-integration.md`
+and `docs/dogfood/evidence/2026-11-29-off-by-one-dogfood/install-bunker.txt`.
